@@ -315,8 +315,11 @@ virtual TPM, and loaded r8125 and ZFS under signature enforcement.
 and NVIDIA Open `620.73.04`. Two NixOS generations were booted through the
 existing CachyOS-signed systemd-boot using separate BootSpec entries. The
 official Epic service was reused without reinstalling between generations.
-This tests the signed boot and service on hardware; it does not validate
-a fresh Epic installation or automatic bootloader coexistence on a shared ESP.
+The first native NixOS systemd-boot installation also booted its own
+generation on the same PC and ran Fortnite. Limine was tested as an
+independent rescue entry before that installation. This does not validate
+a fresh Epic installation, subsequent native rebuilds, or automatic
+bootloader coexistence on a shared ESP.
 
 The kernel packaging, signed loader and OVMF foundation come from xddxdd and
 contributors. The NixOS module and Epic compatibility work build on Nonetrix
