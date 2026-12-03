@@ -291,16 +291,6 @@ partition for a separate EAC setup, or test in a VM. To move between a normal
 kernel and EAC, stage the build with `nixos-rebuild boot` and reboot instead of
 switching the running driver stack.
 
-The module creates the two FHS directories Epic's original installer needs.
-Install the service through the official launcher; no patched binaries or
-service overrides are provided. For `service installation failed with 4`,
-check the installer's `service.log` for missing directories, then inspect
-`systemctl status easyanticheat_eos.socket` and
-`journalctl -u easyanticheat_eos.service`. An inactive service outside a game
-is normal if the socket is listening. If the installer reports a missing ELF
-interpreter, check your launch environment (the previously tested NixOS host
-had `programs.nix-ld.enable = true`).
-
 `nix flake check` builds the sample AMD and both NVIDIA configurations, checks
 the EFI signatures and compares the installed NVIDIA modules with the official
 archives. The upstream OVMF example remains available with
@@ -308,6 +298,40 @@ archives. The upstream OVMF example remains available with
 A successful Secure Boot test does not prove that Epic accepts a game session.
 The module and installer-compatibility approach are adapted from the work of
 Nonetrix and Yuna404.
+
+### Epic EAC service on NixOS
+
+The service compatibility is a separate opt-in. You can use it with an existing
+EAC boot setup: it does not select a kernel, NVIDIA driver or bootloader, and
+does not touch Secure Boot keys. If you also use `nixosModules.cachyos-eac`, enable
+both modules in the configuration used to play.
+
+```nix
+{ inputs, ... }: {
+  imports = [ inputs.cachyos.nixosModules.epic-eac ];
+  services.epic-eac.enable = true;
+}
+```
+
+On x86_64 NixOS with glibc and a writable `/usr`, the module sets up the FHS
+directories with systemd-tmpfiles, nix-ld for the unmodified Linux executables,
+and NixOS's standard polkit/pkexec integration. It adds no authorization rules.
+Rebuild, then use the official launcher to install EAC and approve its
+authorization prompt. A graphical session needs a polkit agent to show it.
+If nix-ld was just enabled, start a new login session before launching the game.
+Games that require the signed, measured Linux v2 boot chain still check that
+independently.
+
+Epic owns the binary, systemd units and installation state. The installed
+socket starts the service on demand; an inactive service outside a game is
+normal. Rebuilds do not overwrite or reinstall Epic's files, and disabling
+this option does not uninstall them. For `service installation failed with 4`,
+check the installer's `service.log`; after installation, use
+`systemctl status easyanticheat_eos.socket` and
+`journalctl -u easyanticheat_eos.service`.
+
+The optional VM test uses a mock socket and service, not Epic software:
+`nix build --impure --no-link --expr '(import ./eac/test-epic-eac.nix) (toString ./.)'`.
 
 ## How to use ZFS modules
 

@@ -47,12 +47,6 @@ in
       eac.kernel.modDirVersion
       + lib.optionalString nvidia.enabled "-${nvidiaModule.pname}-${nvidiaModule.version}";
 
-    # Epic's installer creates and maintains its own executable, service and socket.
-    systemd.tmpfiles.rules = [
-      "d /usr/local/bin 0755 root root -"
-      "d /usr/lib/systemd/system/sockets.target.d 0755 root root -"
-    ];
-
     assertions = [
       {
         assertion =

@@ -90,6 +90,7 @@
 
         flake = {
           nixosModules.cachyos-eac = ./eac/module.nix;
+          nixosModules.epic-eac = ./eac/epic-eac.nix;
           overlay = self.overlays.pinned;
           overlays.default = final: prev: {
             cachyosKernels = import ./loadPackages.nix inputs prev;
