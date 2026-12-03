@@ -1,14 +1,8 @@
-# CachyOS EAC on NixOS
+## CachyOS EAC on NixOS (Experimental)
 
-This experimental fork builds on Lan Tian (xddxdd)'s CachyOS kernel flake.
-It adds exact NVIDIA userspace matching for the official signed Open and
-580xx modules, a NixOS module for the signed EAC boot chain, and a separate
-compatibility module for Epic's unmodified installer.
+This integration provides exact NVIDIA userspace matching for the official signed Open and 580xx kernel modules, a declarative NixOS module for the signed EAC boot chain, and an independent compatibility module for Epic's unmodified installer.
 
-The kernel packaging, signed loader and OVMF foundation come from xddxdd and
-contributors. The NixOS module and Epic compatibility work build on Nonetrix
-and Yuna404's testing. The original license and history are retained.
-[Read Lan Tian's upstream documentation below.](#nix-packages-for-cachyos-kernel)
+The implementation builds on the original work by Lan Tian (xddxdd) and contributors, with additional integration and hardware testing by Nonetrix and Yuna404.
 
 ## Setup
 
@@ -17,7 +11,7 @@ in `flake.nix`. If your flake already defines `nixpkgs`, keep that input.
 
 ```nix
 {
-  inputs.cachyos.url = "github:Yuna404/nix-cachyos-kernel/eac-integration";
+  inputs.cachyos.url = "github:xddxdd/nix-cachyos-kernel";
   inputs.nixpkgs.follows = "cachyos/nixpkgs";
 
   outputs = { nixpkgs, cachyos, ... }: {
