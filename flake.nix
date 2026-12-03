@@ -65,6 +65,7 @@
               in
               {
                 update-cachyos = mkApp "update-cachyos" ./update.py;
+                update-cachyos-eac = mkApp "update-cachyos-eac" ./update-eac.py;
               };
 
             # Allow build unfree modules such as nvidia_x11
@@ -158,6 +159,10 @@
                 # ZFS, less used variants
                 zfs-cachyos-hardened
                 zfs-cachyos-rc
+                # Experimental EAC compatible kernel
+                linux-cachyos-eac
+                systemd-boot-cachyos-signed
+                systemd-with-signed-bootloader
                 ;
             };
             nixosConfigurations = lib.mapAttrs (n: v: v.config.system.build.toplevel) self.nixosConfigurations;
@@ -179,7 +184,9 @@
 
                         # NVIDIA test
                         hardware.graphics.enable = true;
+                        services.xserver.enable = true;
                         services.xserver.videoDrivers = [ "nvidia" ];
+                        services.xserver.desktopManager.xterm.enable = true;
                         hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.latest;
                         hardware.nvidia.open = true;
 
@@ -188,13 +195,31 @@
                         boot.zfs.package = config.boot.kernelPackages.zfs_cachyos;
                         networking.hostId = "12345678";
 
+                        # Boot VM with systemd-boot
+                        boot.loader.systemd-boot.enable = true;
+                        boot.loader.grub.enable = false;
+
                         # Minimal config to make test configuration build
-                        boot.loader.grub.devices = [ "/dev/vda" ];
                         fileSystems."/" = {
                           device = "tmpfs";
                           fsType = "tmpfs";
                         };
                         system.stateVersion = lib.trivial.release;
+                        users.users.root.password = "root";
+                      }
+                    )
+                    (
+                      { pkgs, lib, ... }:
+                      lib.mkIf (lib.hasInfix "-eac" kernelPackageName) {
+                        environment.systemPackages = [ pkgs.mokutil ];
+                        virtualisation.vmVariantWithBootLoader = {
+                          virtualisation.efi = {
+                            firmware = "${pkgs.OVMFFull.fd}/FV/OVMF_CODE.fd";
+                            variables = pkgs.cachyosKernels.ovmf-vars-cachyos;
+                            keepVariables = false;
+                          };
+                        };
+                        systemd.package = pkgs.cachyosKernels.systemd-with-signed-bootloader;
                       }
                     )
                   ];
@@ -207,6 +232,7 @@
               cachyos-lts-lto = mkSystem "linuxPackages-cachyos-lts-lto";
               cachyos-bore = mkSystem "linuxPackages-cachyos-bore";
               cachyos-bore-lto = mkSystem "linuxPackages-cachyos-bore-lto";
+              cachyos-eac = mkSystem "linuxPackages-cachyos-eac";
             };
         };
       }
