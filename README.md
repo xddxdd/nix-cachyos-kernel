@@ -247,6 +247,68 @@ Common symptoms are:
 
 If this is the case, the build will be automatically fixed once versions are in sync again.
 
+## Experimental: CachyOS EAC on NixOS
+
+Import `nixosModules.cachyos-eac` from this flake and add its pinned overlay.
+Enable the module only in the NixOS configuration you intend to boot through
+the CachyOS-signed systemd-boot:
+
+```nix
+{ inputs, ... }: {
+  imports = [ inputs.cachyos.nixosModules.cachyos-eac ];
+  nixpkgs.overlays = [ inputs.cachyos.overlays.pinned ];
+  cachyos-eac.enable = true;
+}
+```
+
+Keep your existing AMD or Intel graphics configuration. For NVIDIA, allow the
+unfree NVIDIA userspace in nixpkgs and use `services.xserver.videoDrivers = [ "nvidia" ];`.
+Choose one kernel module flavour using the standard NixOS option:
+
+| GPU | `hardware.nvidia.open` | Official CachyOS module |
+|---|---|---|
+| Turing or newer (including RTX 50) | `true` (module default) | `linux-cachyos-eac-nvidia-open` |
+| Maxwell, Pascal or Volta | `false` | `linux-cachyos-eac-nvidia-580xx` |
+
+Leave `hardware.nvidia.package` unset. Both flavours require an exact userspace
+match; selecting a different branch or constructing a DKMS module is not a
+fallback. Older GPUs and mixed setups requiring both driver flavours are not
+supported. Only the NVIDIA, r8125 and ZFS extra modules published by CachyOS
+for this EAC kernel are supported. Existing r8125 and ZFS NixOS options apply.
+
+**Before deploying:** enable Secure Boot, TPM 2.0 and IOMMU in firmware.
+Follow [CachyOS's Secure Boot guide for EAC](https://wiki.cachyos.org/configuration/easy_anti_cheat/#if-you-already-use-secure-boot)
+to add the official CachyOS CA to `db` without replacing your existing keys.
+The module does not enroll any keys. Keep BitLocker recovery keys or LUKS
+passphrases available before changing firmware trust. Do not re-sign the EAC
+kernel or bootloader, or generate a self-signed UKI for this configuration.
+
+Use the native systemd-boot generation manager to install and roll back EAC
+generations. **This module is not a drop-in for Limine, GRUB or Lanzaboote on
+the same ESP.** Native systemd-boot can replace the fallback loader on that
+partition. Keep any existing boot setup untouched; use a separate EFI system
+partition for a separate EAC setup, or test in a VM. To move between a normal
+kernel and EAC, stage the build with `nixos-rebuild boot` and reboot instead of
+switching the running driver stack.
+
+The module creates the two FHS directories Epic's original installer needs.
+Install the service through the official launcher; no patched binaries or
+service overrides are provided. For `service installation failed with 4`,
+check the installer's `service.log` for missing directories, then inspect
+`systemctl status easyanticheat_eos.socket` and
+`journalctl -u easyanticheat_eos.service`. An inactive service outside a game
+is normal if the socket is listening. If the installer reports a missing ELF
+interpreter, check your launch environment (the previously tested NixOS host
+had `programs.nix-ld.enable = true`).
+
+`nix flake check` builds the sample AMD and both NVIDIA configurations, checks
+the EFI signatures and compares the installed NVIDIA modules with the official
+archives. The upstream OVMF example remains available with
+`nix build .#nixosConfigurations.cachyos-eac.config.system.build.vmWithBootLoader`.
+A successful Secure Boot test does not prove that Epic accepts a game session.
+The module and installer-compatibility approach are adapted from the work of
+Nonetrix and Yuna404.
+
 ## How to use ZFS modules
 
 > Note: CachyOS-patched ZFS module may fail to compile from time to time. Most compilation failures are caused by incompatibilities between kernel and ZFS. Please check [ZFS upstream issues](https://github.com/openzfs/zfs/issues) for any compatibility reports, and try switching between `zfs_2_3`, `zfs_unstable` and `zfs_cachyos`.
