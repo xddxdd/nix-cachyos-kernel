@@ -250,9 +250,11 @@ If this is the case, the build will be automatically fixed once versions are in 
 ## Experimental: CachyOS EAC on NixOS
 
 For a dedicated EAC installation, point the `cachyos` input at this flake and
-import both modules. Do this before installing to a **dedicated EFI system
-partition (ESP)** if you already use Limine, GRUB or Lanzaboote. Native
-systemd-boot can replace the fallback loader on the ESP it manages.
+import both modules. A second bootloader is optional; the module neither
+requires Limine nor configures coexistence. If you already use Limine, GRUB
+or Lanzaboote, a **dedicated EFI system partition (ESP)** keeps their files
+separate. Native systemd-boot can replace the fallback loader on the ESP it
+manages.
 
 ```nix
 { inputs, ... }: {
@@ -307,8 +309,14 @@ rebuilding against your current ESP.
 the EFI signatures and compared installed NVIDIA modules byte for byte with
 the official archives. The Intel configuration was evaluated. An OVMF guest
 booted with both modules through signed systemd-boot, with Secure Boot and a
-virtual TPM, and loaded r8125 and ZFS under signature enforcement. These checks
-do not validate a physical GPU, Epic's attestation or Fortnite on this branch.
+virtual TPM, and loaded r8125 and ZFS under signature enforcement.
+
+**Hardware-tested:** Fortnite worked on an RTX 5080 with Secure Boot enabled
+and NVIDIA Open `620.73.04`. Two NixOS generations were booted through the
+existing CachyOS-signed systemd-boot using separate BootSpec entries. The
+official Epic service was reused without reinstalling between generations.
+This tests the signed boot and service on hardware; it does not validate
+a fresh Epic installation or automatic bootloader coexistence on a shared ESP.
 
 The kernel packaging, signed loader and OVMF foundation come from xddxdd and
 contributors. The NixOS module and Epic compatibility work build on Nonetrix
