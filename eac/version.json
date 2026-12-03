@@ -15,13 +15,17 @@
     "version": "7.3.5-2"
   },
   "linux-cachyos-eac-nvidia-580xx": {
+    "driverVersion": "580.196.07",
     "hash": "sha256-f967lxeQuXJ6+PtWCf+q7SH3/6ASNZtksUlgmvsddiQ=",
     "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-nvidia-580xx-7.3.5-2-x86_64.pkg.tar.zst",
+    "userspaceDependency": "nvidia-580xx-utils",
     "version": "7.3.5-2"
   },
   "linux-cachyos-eac-nvidia-open": {
+    "driverVersion": "620.73.04",
     "hash": "sha256-HiU8372EjQTFLmm78gefNkCI6oF5v3FtxU/+POnTZb4=",
     "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-nvidia-open-7.3.5-2-x86_64.pkg.tar.zst",
+    "userspaceDependency": "nvidia-utils",
     "version": "7.3.5-2"
   },
   "linux-cachyos-eac-r8125": {

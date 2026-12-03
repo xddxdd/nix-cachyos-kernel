@@ -23,6 +23,8 @@ stdenv.mkDerivation (finalAttrs: {
     kmod
   ];
 
+  dontFixup = true;
+
   outputs = [
     "out"
     "dev"

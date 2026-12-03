@@ -43,7 +43,7 @@
 
             apps =
               let
-                mkApp = name: script: {
+                mkApp = name: script: extraInputs: {
                   type = "app";
                   program =
                     let
@@ -54,7 +54,8 @@
                           python
                           pkgs.git
                           pkgs.nix-prefetch-git
-                        ];
+                        ]
+                        ++ extraInputs;
                         text = ''
                           python3 ${script}
                         '';
@@ -64,8 +65,8 @@
                 };
               in
               {
-                update-cachyos = mkApp "update-cachyos" ./update.py;
-                update-cachyos-eac = mkApp "update-cachyos-eac" ./update-eac.py;
+                update-cachyos = mkApp "update-cachyos" ./update.py [ ];
+                update-cachyos-eac = mkApp "update-cachyos-eac" ./update-eac.py [ pkgs.zstd ];
               };
 
             # Allow build unfree modules such as nvidia_x11

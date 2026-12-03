@@ -3,6 +3,7 @@
   lib,
   fetchurl,
   linuxPackagesFor,
+  linuxPackages,
   zfs,
   systemd,
   runCommand,
@@ -12,65 +13,95 @@
 }:
 let
   versions = lib.importJSON ./version.json;
+  fetchPackage =
+    name:
+    fetchurl {
+      inherit (versions.${name}) hash;
+      urls = [
+        versions.${name}.url
+        "https://nl.mirror.cx/cachyos/repo/x86_64/cachyos/${baseNameOf versions.${name}.url}"
+      ];
+    };
 in
 rec {
   linux-cachyos-eac = callPackage ./kernel.nix {
     version = versions.linux-cachyos-eac.version;
-    src = fetchurl {
-      inherit (versions.linux-cachyos-eac) url hash;
-    };
-    headerSrc = fetchurl {
-      inherit (versions.linux-cachyos-eac-headers) url hash;
-    };
+    src = fetchPackage "linux-cachyos-eac";
+    headerSrc = fetchPackage "linux-cachyos-eac-headers";
   };
 
   linuxPackages-cachyos-eac =
     let
       kmodFor =
-        n: extraPassthru:
+        n:
+        let
+          name = "linux-cachyos-eac-${n}";
+          metadata = versions.${name};
+        in
         callPackage ./kmod.nix {
           kernel = linux-cachyos-eac;
-          pname = n;
-          version = extraPassthru.version or versions."linux-cachyos-eac-${n}".version;
-          src = fetchurl {
-            inherit (versions."linux-cachyos-eac-${n}") url hash;
-          };
-          extraPassthru = builtins.removeAttrs extraPassthru [ "version" ];
+          pname = name;
+          version = metadata.driverVersion or metadata.version;
+          src = fetchPackage name;
+          userspaceDependency = metadata.userspaceDependency or null;
         };
+      openModule = kmodFor "nvidia-open";
+      legacyModule = kmodFor "nvidia-580xx";
+      drivers = linuxPackages.nvidiaPackages;
+      withModule =
+        kind: module: candidates:
+        let
+          driver = lib.findFirst (p: p.version == module.version) null candidates;
+        in
+        if driver == null then
+          throw "CachyOS EAC: no NVIDIA userspace ${module.version} in nixpkgs for ${module.pname}."
+        else
+          driver.overrideAttrs (old: {
+            # Do not expose nixpkgs-built modules for the other driver flavour.
+            passthru =
+              removeAttrs old.passthru [
+                "mod"
+                "open"
+              ]
+              // {
+                ${kind} = module;
+              }
+              // lib.optionalAttrs (kind == "open") {
+                mod = throw "CachyOS EAC: this driver requires hardware.nvidia.open = true.";
+              };
+          });
     in
     (linuxPackagesFor linux-cachyos-eac).extend (
       final: prev: rec {
         nvidia_x11 = nvidiaPackages.stable;
-        nvidia_x11_beta = nvidiaPackages.beta;
+        nvidia_x11_beta = throw "CachyOS EAC does not ship a signed NVIDIA beta module.";
         nvidia_x11_latest = nvidiaPackages.latest;
+        nvidia_x11_legacy580 = nvidiaPackages.legacy_580;
         nvidia_x11_production = nvidiaPackages.production;
-        nvidia_x11_vulkan_beta = nvidiaPackages.vulkan_beta;
-        nvidia_x11_beta_open = nvidiaPackages.beta.open;
+        nvidia_x11_vulkan_beta = throw "CachyOS EAC does not ship a signed NVIDIA Vulkan beta module.";
+        nvidia_x11_beta_open = nvidia_x11_beta;
         nvidia_x11_latest_open = nvidiaPackages.latest.open;
         nvidia_x11_production_open = nvidiaPackages.production.open;
         nvidia_x11_stable_open = nvidiaPackages.stable.open;
-        nvidia_x11_vulkan_beta_open = nvidiaPackages.vulkan_beta.open;
+        nvidia_x11_vulkan_beta_open = nvidia_x11_vulkan_beta;
         nvidiaPackages = rec {
-          legacy_580 = prev.nvidiaPackages.legacy_580.overrideAttrs (old: {
-            passthru = old.passthru // {
-              mod = kmodFor "nvidia-580xx" { inherit (old) version; };
-              open = kmodFor "nvidia-open" { inherit (old) version; };
-            };
-          });
-          stable = legacy_580;
-          beta = legacy_580;
-          latest = legacy_580;
-          production = legacy_580;
-          vulkan_beta = vulkan_beta;
+          legacy_580 = withModule "mod" legacyModule [ drivers.legacy_580 ];
+          stable = withModule "open" openModule [
+            drivers.production
+            drivers.new_feature
+            drivers.beta
+          ];
+          latest = stable;
+          production = stable;
         };
 
-        r8125 = kmodFor "r8125" { };
+        r8125 = kmodFor "r8125";
 
         # Use userspace ZFS to not rebuild kmod
         zfs_cachyos = zfs.overrideAttrs (old: {
           postInstall =
             let
-              kmod = kmodFor "zfs" { };
+              kmod = kmodFor "zfs";
             in
             (old.postInstall or "")
             + ''
@@ -89,9 +120,7 @@ rec {
   # Signed bootloaders
   systemd-boot-cachyos-signed = callPackage ./systemd-boot.nix {
     version = versions.systemd-boot-cachyos-signed.version;
-    src = fetchurl {
-      inherit (versions.systemd-boot-cachyos-signed) url hash;
-    };
+    src = fetchPackage "systemd-boot-cachyos-signed";
   };
 
   systemd-with-signed-bootloader = systemd.overrideAttrs (old: {
@@ -104,7 +133,9 @@ rec {
   });
 
   # Utilities for testing secure boot
-  cachyos-eac-signing-key = callPackage ./cachyos-key.nix { };
+  cachyos-eac-signing-key = callPackage ./cachyos-key.nix {
+    src = fetchPackage "cachyos-eac-signing-key";
+  };
   ovmf-vars-cachyos = runCommand "ovmf-vars-cachyos.fd" { } ''
     ${python3Packages.virt-firmware}/bin/virt-fw-vars \
       -i ${OVMFFull.fd}/FV/OVMF_VARS.fd \

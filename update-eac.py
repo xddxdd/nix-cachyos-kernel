@@ -8,9 +8,14 @@ from pathlib import Path
 import requests
 
 DB_URL = "https://mirror.cachyos.org/repo/x86_64/cachyos/cachyos.db"
+DB_MIRROR = "https://nl.mirror.cx/cachyos/repo/x86_64/cachyos/cachyos.db"
 REPO_URL = "https://mirror.cachyos.org/repo/x86_64/cachyos"
 KERNEL_PACKAGE = "linux-cachyos-eac"
 OTHER_PACKAGES = ["cachyos-eac-signing-key", "systemd-boot-cachyos-signed"]
+NVIDIA_USERSPACE = {
+    "linux-cachyos-eac-nvidia-open": "nvidia-utils",
+    "linux-cachyos-eac-nvidia-580xx": "nvidia-580xx-utils",
+}
 
 
 def download(url: str) -> bytes:
@@ -37,9 +42,9 @@ def parse_desc(text: str) -> dict[str, list[str]]:
     return fields
 
 
-def read_packages(db: bytes) -> dict[str, dict[str, str]]:
+def read_packages(db: bytes) -> dict[str, dict[str, str | list[str]]]:
     tar_bytes = subprocess.run(["zstd", "-dc"], input=db, capture_output=True, check=True).stdout
-    packages: dict[str, dict[str, str]] = {}
+    packages = {}
     with tarfile.open(fileobj=io.BytesIO(tar_bytes)) as tar:
         for member in tar.getmembers():
             if not member.name.endswith("/desc"):
@@ -53,6 +58,7 @@ def read_packages(db: bytes) -> dict[str, dict[str, str]]:
                 "version": fields["VERSION"][0],
                 "filename": fields["FILENAME"][0],
                 "sha256": fields["SHA256SUM"][0],
+                "depends": fields.get("DEPENDS", []),
             }
     return packages
 
@@ -62,7 +68,10 @@ def sha256_to_sri(sha256: str) -> str:
 
 
 if __name__ == "__main__":
-    packages = read_packages(download(DB_URL))
+    try:
+        packages = read_packages(download(DB_URL))
+    except (requests.RequestException, subprocess.CalledProcessError):
+        packages = read_packages(download(DB_MIRROR))
 
     current = Path.cwd()
     while not (current / "flake.lock").exists():
@@ -87,7 +96,17 @@ if __name__ == "__main__":
             "url": url,
             "hash": sha256_to_sri(info["sha256"]),
         }
+        if name in NVIDIA_USERSPACE:
+            dependency = NVIDIA_USERSPACE[name]
+            versions[name]["userspaceDependency"] = dependency
+            [versions[name]["driverVersion"]] = [
+                dep.split("=", 1)[1] for dep in info["depends"] if dep.startswith(f"{dependency}=")
+            ]
 
+    for suffix in ["headers", "nvidia-open", "nvidia-580xx", "r8125", "zfs"]:
+        name = f"{KERNEL_PACKAGE}-{suffix}"
+        if versions[name]["version"] != versions[KERNEL_PACKAGE]["version"]:
+            raise RuntimeError(f"{name} does not match the EAC kernel release")
     print(output_file)
     with open(output_file, "w", encoding="utf-8") as f:
         json.dump(versions, f, indent=2, sort_keys=True)
