@@ -58,17 +58,10 @@ rec {
         else
           driver.overrideAttrs (old: {
             # Do not expose nixpkgs-built modules for the other driver flavour.
-            passthru =
-              removeAttrs old.passthru [
-                "mod"
-                "open"
-              ]
-              // {
-                ${kind} = module;
-              }
-              // lib.optionalAttrs (kind == "open") {
-                mod = throw "CachyOS EAC: this driver requires hardware.nvidia.open = true.";
-              };
+            passthru = old.passthru // {
+              open = if kind == "open" then module else null;
+              mod = if kind == "mod" then module else null;
+            };
           });
     in
     (linuxPackagesFor linux-cachyos-eac).extend (

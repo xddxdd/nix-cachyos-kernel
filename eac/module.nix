@@ -11,6 +11,12 @@ let
   nvidia = config.hardware.nvidia;
   driver = if nvidia.open then eac.nvidiaPackages.stable else eac.nvidiaPackages.legacy_580;
   nvidiaModule = if nvidia.open then driver.open else driver.mod;
+  nvidiaMatches =
+    !nvidia.enabled
+    || (
+      nvidia.package.version == nvidiaModule.version
+      && (if nvidia.open then nvidia.package.open or null else nvidia.package.mod or null) == nvidiaModule
+    );
 in
 {
   options.cachyos-eac.enable = lib.mkEnableOption ''
@@ -57,25 +63,22 @@ in
         message = "cachyos-eac requires the unmodified CachyOS EAC kernel and signed systemd-boot.";
       }
       {
-        assertion =
-          !nvidia.enabled
-          || (
-            nvidia.package.version == nvidiaModule.version
-            && (if nvidia.open then nvidia.package.open or null else nvidia.package.mod or null) == nvidiaModule
-          );
+        assertion = nvidiaMatches;
         message = "cachyos-eac requires matching NVIDIA userspace and the official signed CachyOS module.";
       }
       {
-        assertion = lib.all (
-          pkg:
-          lib.elem pkg (
-            [
-              eac.r8125
-              eac.zfs_cachyos
-            ]
-            ++ lib.optional nvidia.enabled nvidiaModule
-          )
-        ) config.boot.extraModulePackages;
+        assertion =
+          !nvidiaMatches
+          || lib.all (
+            pkg:
+            lib.elem pkg (
+              [
+                eac.r8125
+                eac.zfs_cachyos
+              ]
+              ++ lib.optional nvidia.enabled nvidiaModule
+            )
+          ) config.boot.extraModulePackages;
         message = "cachyos-eac only supports the official CachyOS NVIDIA, Realtek r8125 and ZFS extra modules.";
       }
     ];
