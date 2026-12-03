@@ -249,55 +249,70 @@ If this is the case, the build will be automatically fixed once versions are in 
 
 ## Experimental: CachyOS EAC on NixOS
 
-Import `nixosModules.cachyos-eac` from this flake and add its pinned overlay.
-Enable the module only in the NixOS configuration you intend to boot through
-the CachyOS-signed systemd-boot:
+For a dedicated EAC installation, point the `cachyos` input at this flake and
+import both modules. Do this before installing to a **dedicated EFI system
+partition (ESP)** if you already use Limine, GRUB or Lanzaboote. Native
+systemd-boot can replace the fallback loader on the ESP it manages.
 
 ```nix
 { inputs, ... }: {
-  imports = [ inputs.cachyos.nixosModules.cachyos-eac ];
+  imports = [
+    inputs.cachyos.nixosModules.cachyos-eac
+    inputs.cachyos.nixosModules.epic-eac
+  ];
   nixpkgs.overlays = [ inputs.cachyos.overlays.pinned ];
   cachyos-eac.enable = true;
+  services.epic-eac.enable = true;
 }
 ```
 
-Keep your existing AMD or Intel graphics configuration. For NVIDIA, allow the
-unfree NVIDIA userspace in nixpkgs and use `services.xserver.videoDrivers = [ "nvidia" ];`.
-Choose one kernel module flavour using the standard NixOS option:
+**AMD or Intel graphics:** use the configuration above as-is and keep your
+usual graphics settings. Do not select an NVIDIA driver.
 
-| GPU | `hardware.nvidia.open` | Official CachyOS module |
-|---|---|---|
-| Turing or newer (including RTX 50) | `true` (module default) | `linux-cachyos-eac-nvidia-open` |
-| Maxwell, Pascal or Volta | `false` | `linux-cachyos-eac-nvidia-580xx` |
+**NVIDIA Turing or newer (including RTX 50):** allow the unfree NVIDIA
+userspace in nixpkgs and add:
 
-Leave `hardware.nvidia.package` unset. Both flavours require an exact userspace
-match; selecting a different branch or constructing a DKMS module is not a
-fallback. Older GPUs and mixed setups requiring both driver flavours are not
-supported. Only the NVIDIA, r8125 and ZFS extra modules published by CachyOS
-for this EAC kernel are supported. Existing r8125 and ZFS NixOS options apply.
+```nix
+services.xserver.videoDrivers = [ "nvidia" ];
+hardware.nvidia.open = true;
+```
 
-**Before deploying:** enable Secure Boot, TPM 2.0 and IOMMU in firmware.
+**NVIDIA Maxwell, Pascal or Volta:** use the same NVIDIA configuration, but
+set `hardware.nvidia.open = false;` for the official `580xx` module. Leave
+`hardware.nvidia.package` unset in both cases so the module selects the
+matching userspace.
+
+The pinned EAC kernel is `7.3.5-2-cachyos-eac`; its Open userspace is `620.73.04`
+and its legacy userspace is `580.196.07`. Never pair a signed module with a
+different userspace version. Older GPUs, setups requiring both NVIDIA
+flavours, and arbitrary out-of-tree modules are not supported. The signed
+r8125 and ZFS modules use the existing NixOS options.
+
+**Before deploying:** use x86_64 UEFI, Secure Boot, TPM 2.0 and IOMMU.
 Follow [CachyOS's Secure Boot guide for EAC](https://wiki.cachyos.org/configuration/easy_anti_cheat/#if-you-already-use-secure-boot)
 to add the official CachyOS CA to `db` without replacing your existing keys.
 The module does not enroll any keys. Keep BitLocker recovery keys or LUKS
 passphrases available before changing firmware trust. Do not re-sign the EAC
 kernel or bootloader, or generate a self-signed UKI for this configuration.
 
-Use the native systemd-boot generation manager to install and roll back EAC
-generations. **This module is not a drop-in for Limine, GRUB or Lanzaboote on
-the same ESP.** Native systemd-boot can replace the fallback loader on that
-partition. Keep any existing boot setup untouched; use a separate EFI system
-partition for a separate EAC setup, or test in a VM. To move between a normal
-kernel and EAC, stage the build with `nixos-rebuild boot` and reboot instead of
-switching the running driver stack.
+Use `nixos-rebuild build --flake .#<host>` to check the configuration without
+installing it. On a dedicated EAC installation, use `nixos-rebuild boot` and
+reboot for a kernel or driver change. Native systemd-boot manages generations
+and lets you select an older one. Do not use a normal-kernel `switch` from the
+running EAC stack or the reverse. If you already have working EAC, follow the
+[reversible migration and hardware checklist](docs/eac-migration.md) instead of
+rebuilding against your current ESP.
 
-`nix flake check` builds the sample AMD and both NVIDIA configurations, checks
-the EFI signatures and compares the installed NVIDIA modules with the official
-archives. The upstream OVMF example remains available with
-`nix build .#nixosConfigurations.cachyos-eac.config.system.build.vmWithBootLoader`.
-A successful Secure Boot test does not prove that Epic accepts a game session.
-The module and installer-compatibility approach are adapted from the work of
-Nonetrix and Yuna404.
+**Verified:** `nix flake check` built the AMD and both NVIDIA examples, verified
+the EFI signatures and compared installed NVIDIA modules byte for byte with
+the official archives. The Intel configuration was evaluated. An OVMF guest
+booted with both modules through signed systemd-boot, with Secure Boot and a
+virtual TPM, and loaded r8125 and ZFS under signature enforcement. These checks
+do not validate a physical GPU, Epic's attestation or Fortnite on this branch.
+
+The kernel packaging, signed loader and OVMF foundation come from xddxdd and
+contributors. The NixOS module and Epic compatibility work build on Nonetrix
+and Yuna404's testing. The original license and history are retained.
 
 ### Epic EAC service on NixOS
 
@@ -330,7 +345,8 @@ check the installer's `service.log`; after installation, use
 `systemctl status easyanticheat_eos.socket` and
 `journalctl -u easyanticheat_eos.service`.
 
-The optional VM test uses a mock socket and service, not Epic software:
+The optional VM test checked socket activation and file preservation after
+NixOS reactivation and reboot, using a mock socket and service, not Epic software:
 `nix build --impure --no-link --expr '(import ./eac/test-epic-eac.nix) (toString ./.)'`.
 
 ## How to use ZFS modules
