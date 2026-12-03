@@ -1,3 +1,141 @@
+# CachyOS EAC on NixOS
+
+This experimental fork builds on Lan Tian (xddxdd)'s CachyOS kernel flake.
+It adds exact NVIDIA userspace matching for the official signed Open and
+580xx modules, a NixOS module for the signed EAC boot chain, and a separate
+compatibility module for Epic's unmodified installer.
+
+The kernel packaging, signed loader and OVMF foundation come from xddxdd and
+contributors. The NixOS module and Epic compatibility work build on Nonetrix
+and Yuna404's testing. The original license and history are retained.
+[Read Lan Tian's upstream documentation below.](#nix-packages-for-cachyos-kernel)
+
+## Setup
+
+Add the fork input and the two modules directly to the host's `modules` list
+in `flake.nix`. If your flake already defines `nixpkgs`, keep that input.
+
+```nix
+{
+  inputs.cachyos.url = "github:Yuna404/nix-cachyos-kernel/eac-integration";
+  inputs.nixpkgs.follows = "cachyos/nixpkgs";
+
+  outputs = { nixpkgs, cachyos, ... }: {
+    nixosConfigurations.my-pc = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        ./configuration.nix
+        cachyos.nixosModules.cachyos-eac
+        cachyos.nixosModules.epic-eac
+        { nixpkgs.overlays = [ cachyos.overlays.pinned ]; }
+      ];
+    };
+  };
+}
+```
+
+In `configuration.nix`, enable the options:
+
+```nix
+cachyos-eac.enable = true;
+services.epic-eac.enable = true;
+```
+
+**AMD or Intel graphics:** keep your usual graphics settings. Do not select
+an NVIDIA driver.
+
+**NVIDIA Turing or newer (including RTX 50):** allow the unfree NVIDIA
+userspace in nixpkgs and add:
+
+```nix
+services.xserver.videoDrivers = [ "nvidia" ];
+hardware.nvidia.open = true;
+```
+
+**NVIDIA Maxwell, Pascal or Volta:** use the same NVIDIA configuration, but
+set `hardware.nvidia.open = false;` for the official `580xx` module. Leave
+`hardware.nvidia.package` unset in both cases so the module selects the
+matching userspace.
+
+The pinned EAC kernel is `7.3.5-2-cachyos-eac`; its Open userspace is `620.73.04`
+and its legacy userspace is `580.196.07`. Never pair a signed module with a
+different userspace version. Older GPUs, setups requiring both NVIDIA
+flavours, and arbitrary out-of-tree modules are not supported. The signed
+r8125 and ZFS modules use the existing NixOS options.
+
+### Secure Boot and deployment
+
+Use x86_64 UEFI, Secure Boot, TPM 2.0 and IOMMU.
+Follow [CachyOS's Secure Boot guide for EAC](https://wiki.cachyos.org/configuration/easy_anti_cheat/#if-you-already-use-secure-boot)
+to add the official CachyOS CA to `db` without replacing your existing keys.
+The module does not enroll any keys. Keep BitLocker recovery keys or LUKS
+passphrases available before changing firmware trust. Do not re-sign the EAC
+kernel or bootloader, or generate a self-signed UKI for this configuration.
+
+A second bootloader is optional; the module neither requires Limine nor
+configures coexistence. If you already use Limine, GRUB or Lanzaboote, a
+**dedicated EFI system partition (ESP)** keeps their files separate. Native
+systemd-boot can replace the fallback loader on the ESP it manages.
+
+Use `nixos-rebuild build --flake .#my-pc` to check the configuration without
+installing it, replacing `my-pc` with your host name. On a dedicated EAC
+installation, use `nixos-rebuild boot` and reboot for a kernel or driver change.
+Native systemd-boot manages generations and lets you select an older one. Do
+not use a normal-kernel `switch` from the running EAC stack or the reverse.
+If you already have working EAC, follow the
+[reversible migration and hardware checklist](docs/eac-migration.md) instead of
+rebuilding against your current ESP.
+
+### Epic EAC service only
+
+If you already have an EAC boot setup, add just `cachyos.nixosModules.epic-eac`
+to `modules` in `flake.nix` and set `services.epic-eac.enable = true;` in your
+NixOS config. This module needs no overlay and does not select a kernel,
+NVIDIA driver or bootloader, or touch Secure Boot keys.
+
+On x86_64 NixOS with glibc and a writable `/usr`, the module sets up the FHS
+directories with systemd-tmpfiles, nix-ld for the unmodified Linux executables,
+and NixOS's standard polkit/pkexec integration. It adds no authorization rules.
+Rebuild, then use the official launcher to install EAC and approve its
+authorization prompt. A graphical session needs a polkit agent to show it.
+If nix-ld was just enabled, start a new login session before launching the game.
+Games that require the signed, measured Linux v2 boot chain still check that
+independently.
+
+Epic owns the binary, systemd units and installation state. The installed
+socket starts the service on demand; an inactive service outside a game is
+normal. Rebuilds do not overwrite or reinstall Epic's files, and disabling
+this option does not uninstall them. For `service installation failed with 4`,
+check the installer's `service.log`; after installation, use
+`systemctl status easyanticheat_eos.socket` and
+`journalctl -u easyanticheat_eos.service`.
+
+## Validation
+
+`nix flake check` built the AMD and both NVIDIA examples, verified the EFI
+signatures and compared installed NVIDIA modules byte for byte with the
+official archives. The Intel configuration was evaluated. An OVMF guest
+booted with both modules through signed systemd-boot, with Secure Boot and a
+virtual TPM, and loaded r8125 and ZFS under signature enforcement.
+
+**Hardware-tested:** Fortnite worked on an RTX 5080 with Secure Boot enabled
+and NVIDIA Open `620.73.04`. Two NixOS generations were booted through the
+existing CachyOS-signed systemd-boot using separate BootSpec entries. The
+official Epic service was reused without reinstalling between generations.
+The first native NixOS systemd-boot installation also booted its own
+generation on the same PC and ran Fortnite. Limine was tested as an
+independent rescue entry before that installation. This does not validate
+a fresh Epic installation, subsequent native rebuilds, or automatic
+bootloader coexistence on a shared ESP.
+
+The optional VM test checked socket activation and file preservation after
+NixOS reactivation and reboot, using a mock socket and service, not Epic software:
+`nix build --impure --no-link --expr '(import ./eac/test-epic-eac.nix) (toString ./.)'`.
+
+---
+
+**Upstream README — Lan Tian (xddxdd) and contributors, unchanged**
+
 # Nix packages for CachyOS Kernel
 
 This repo contains Linux kernels with both [CachyOS patches](https://github.com/CachyOS/kernel-patches) and [CachyOS tunings](https://github.com/CachyOS/linux-cachyos), as well as [CachyOS-patched ZFS module](https://github.com/CachyOS/zfs).
@@ -246,119 +384,6 @@ Common symptoms are:
 - Failures/conflicts when applying patches, which indicates that CachyOS patches are for an older kernel version.
 
 If this is the case, the build will be automatically fixed once versions are in sync again.
-
-## Experimental: CachyOS EAC on NixOS
-
-For a dedicated EAC installation, point the `cachyos` input at this flake and
-import both modules. A second bootloader is optional; the module neither
-requires Limine nor configures coexistence. If you already use Limine, GRUB
-or Lanzaboote, a **dedicated EFI system partition (ESP)** keeps their files
-separate. Native systemd-boot can replace the fallback loader on the ESP it
-manages.
-
-```nix
-{ inputs, ... }: {
-  imports = [
-    inputs.cachyos.nixosModules.cachyos-eac
-    inputs.cachyos.nixosModules.epic-eac
-  ];
-  nixpkgs.overlays = [ inputs.cachyos.overlays.pinned ];
-  cachyos-eac.enable = true;
-  services.epic-eac.enable = true;
-}
-```
-
-**AMD or Intel graphics:** use the configuration above as-is and keep your
-usual graphics settings. Do not select an NVIDIA driver.
-
-**NVIDIA Turing or newer (including RTX 50):** allow the unfree NVIDIA
-userspace in nixpkgs and add:
-
-```nix
-services.xserver.videoDrivers = [ "nvidia" ];
-hardware.nvidia.open = true;
-```
-
-**NVIDIA Maxwell, Pascal or Volta:** use the same NVIDIA configuration, but
-set `hardware.nvidia.open = false;` for the official `580xx` module. Leave
-`hardware.nvidia.package` unset in both cases so the module selects the
-matching userspace.
-
-The pinned EAC kernel is `7.3.5-2-cachyos-eac`; its Open userspace is `620.73.04`
-and its legacy userspace is `580.196.07`. Never pair a signed module with a
-different userspace version. Older GPUs, setups requiring both NVIDIA
-flavours, and arbitrary out-of-tree modules are not supported. The signed
-r8125 and ZFS modules use the existing NixOS options.
-
-**Before deploying:** use x86_64 UEFI, Secure Boot, TPM 2.0 and IOMMU.
-Follow [CachyOS's Secure Boot guide for EAC](https://wiki.cachyos.org/configuration/easy_anti_cheat/#if-you-already-use-secure-boot)
-to add the official CachyOS CA to `db` without replacing your existing keys.
-The module does not enroll any keys. Keep BitLocker recovery keys or LUKS
-passphrases available before changing firmware trust. Do not re-sign the EAC
-kernel or bootloader, or generate a self-signed UKI for this configuration.
-
-Use `nixos-rebuild build --flake .#<host>` to check the configuration without
-installing it. On a dedicated EAC installation, use `nixos-rebuild boot` and
-reboot for a kernel or driver change. Native systemd-boot manages generations
-and lets you select an older one. Do not use a normal-kernel `switch` from the
-running EAC stack or the reverse. If you already have working EAC, follow the
-[reversible migration and hardware checklist](docs/eac-migration.md) instead of
-rebuilding against your current ESP.
-
-**Verified:** `nix flake check` built the AMD and both NVIDIA examples, verified
-the EFI signatures and compared installed NVIDIA modules byte for byte with
-the official archives. The Intel configuration was evaluated. An OVMF guest
-booted with both modules through signed systemd-boot, with Secure Boot and a
-virtual TPM, and loaded r8125 and ZFS under signature enforcement.
-
-**Hardware-tested:** Fortnite worked on an RTX 5080 with Secure Boot enabled
-and NVIDIA Open `620.73.04`. Two NixOS generations were booted through the
-existing CachyOS-signed systemd-boot using separate BootSpec entries. The
-official Epic service was reused without reinstalling between generations.
-The first native NixOS systemd-boot installation also booted its own
-generation on the same PC and ran Fortnite. Limine was tested as an
-independent rescue entry before that installation. This does not validate
-a fresh Epic installation, subsequent native rebuilds, or automatic
-bootloader coexistence on a shared ESP.
-
-The kernel packaging, signed loader and OVMF foundation come from xddxdd and
-contributors. The NixOS module and Epic compatibility work build on Nonetrix
-and Yuna404's testing. The original license and history are retained.
-
-### Epic EAC service on NixOS
-
-The service compatibility is a separate opt-in. You can use it with an existing
-EAC boot setup: it does not select a kernel, NVIDIA driver or bootloader, and
-does not touch Secure Boot keys. If you also use `nixosModules.cachyos-eac`, enable
-both modules in the configuration used to play.
-
-```nix
-{ inputs, ... }: {
-  imports = [ inputs.cachyos.nixosModules.epic-eac ];
-  services.epic-eac.enable = true;
-}
-```
-
-On x86_64 NixOS with glibc and a writable `/usr`, the module sets up the FHS
-directories with systemd-tmpfiles, nix-ld for the unmodified Linux executables,
-and NixOS's standard polkit/pkexec integration. It adds no authorization rules.
-Rebuild, then use the official launcher to install EAC and approve its
-authorization prompt. A graphical session needs a polkit agent to show it.
-If nix-ld was just enabled, start a new login session before launching the game.
-Games that require the signed, measured Linux v2 boot chain still check that
-independently.
-
-Epic owns the binary, systemd units and installation state. The installed
-socket starts the service on demand; an inactive service outside a game is
-normal. Rebuilds do not overwrite or reinstall Epic's files, and disabling
-this option does not uninstall them. For `service installation failed with 4`,
-check the installer's `service.log`; after installation, use
-`systemctl status easyanticheat_eos.socket` and
-`journalctl -u easyanticheat_eos.service`.
-
-The optional VM test checked socket activation and file preservation after
-NixOS reactivation and reboot, using a mock socket and service, not Epic software:
-`nix build --impure --no-link --expr '(import ./eac/test-epic-eac.nix) (toString ./.)'`.
 
 ## How to use ZFS modules
 
