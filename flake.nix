@@ -41,7 +41,7 @@
             # Packages only contain linux-cachyos-* due to Flake schema requirements
             packages = lib.filterAttrs (_: lib.isDerivation) legacyPackages;
 
-            checks.eac = pkgs.callPackage ./eac/check.nix {
+            checks.eac = pkgs.callPackage ./eac/modules/check.nix {
               packages = legacyPackages;
               open = self.nixosConfigurations.cachyos-eac.config;
               legacy = self.nixosConfigurations.cachyos-eac-legacy.config;
@@ -89,8 +89,8 @@
           };
 
         flake = {
-          nixosModules.cachyos-eac = ./eac/module.nix;
-          nixosModules.epic-eac = ./eac/epic-eac.nix;
+          nixosModules.cachyos-eac = ./eac/modules/cachyos-eac.nix;
+          nixosModules.epic-eac = ./eac/modules/epic-eac.nix;
           overlay = self.overlays.pinned;
           overlays.default = final: prev: {
             cachyosKernels = import ./loadPackages.nix inputs prev;

@@ -107,7 +107,7 @@ Make sure you added `cachyos.nixosModules.epic-eac` NixOS module to your configu
 }
 ```
 
-This module [configures some options](../eac/epic-eac.nix) so that Epic's EAC service can run normally on NixOS. It doesn't install EAC service itself, that is done by Epic's official launcher.
+This module [configures some options](../eac/modules/epic-eac.nix) so that Epic's EAC service can run normally on NixOS. It doesn't install EAC service itself, that is done by Epic's official launcher.
 
 After applying the new config, run the game through Epic's official launcher and approve its authorization prompt. Epic's installer owns the EAC files and services, and will start the service when a game needs it.
 
