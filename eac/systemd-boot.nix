@@ -12,6 +12,7 @@ stdenv.mkDerivation (finalAttrs: {
   sourceRoot = ".";
 
   nativeBuildInputs = [ zstd ];
+  dontFixup = true;
 
   installPhase = ''
     runHook preInstall

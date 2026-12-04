@@ -9,8 +9,6 @@ permissions:
 jobs:
   auto-update:
     runs-on: ubuntu-latest
-    env:
-      GIT_SSL_NO_VERIFY: 'true'
     steps:
       - name: Maximize build space
         uses: easimon/maximize-build-space@master
@@ -68,6 +66,7 @@ jobs:
           nix flake update
           nix run .#update-cachyos
           nix run .#update-cachyos-eac
+          nix flake check --no-update-lock-file
 
       - name: Commit back to repository
         uses: stefanzweifel/git-auto-commit-action@v7

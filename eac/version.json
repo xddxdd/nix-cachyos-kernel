@@ -5,34 +5,38 @@
     "version": "1-2"
   },
   "linux-cachyos-eac": {
-    "hash": "sha256-F0tSYYjsobYz0JxiVoXHLpS7inQElZCSAFJGyK2CUT8=",
-    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-7.3.7-2-x86_64.pkg.tar.zst",
-    "version": "7.3.7-2"
+    "hash": "sha256-i5PoJSXsbmdX1rHY+yLGG0cJ+7YjmuqZEX6d+ZIHi/k=",
+    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-7.3.5-2-x86_64.pkg.tar.zst",
+    "version": "7.3.5-2"
   },
   "linux-cachyos-eac-headers": {
-    "hash": "sha256-KTaJTo9D6PPK6Am0BeDYnh1IfO2i34+rwHSuJUw6U4I=",
-    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-headers-7.3.7-2-x86_64.pkg.tar.zst",
-    "version": "7.3.7-2"
+    "hash": "sha256-F0nwT1vPCVEtlC9f8vEVgtZYlyl16UaV9VWWkyS51DA=",
+    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-headers-7.3.5-2-x86_64.pkg.tar.zst",
+    "version": "7.3.5-2"
   },
   "linux-cachyos-eac-nvidia-580xx": {
-    "hash": "sha256-gHJZ0LInrPx0O4o2iZc3aa9rSzEBvb4MH3oQjqrbKCQ=",
-    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-nvidia-580xx-7.3.7-2-x86_64.pkg.tar.zst",
-    "version": "7.3.7-2"
+    "driverVersion": "580.196.07",
+    "hash": "sha256-f967lxeQuXJ6+PtWCf+q7SH3/6ASNZtksUlgmvsddiQ=",
+    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-nvidia-580xx-7.3.5-2-x86_64.pkg.tar.zst",
+    "userspaceDependency": "nvidia-580xx-utils",
+    "version": "7.3.5-2"
   },
   "linux-cachyos-eac-nvidia-open": {
-    "hash": "sha256-K5WPBDH6ugFvrt+4iJLL7zlsbMYRgE/7s3mRcXM63Fs=",
-    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-nvidia-open-7.3.7-2-x86_64.pkg.tar.zst",
-    "version": "7.3.7-2"
+    "driverVersion": "620.73.04",
+    "hash": "sha256-HiU8372EjQTFLmm78gefNkCI6oF5v3FtxU/+POnTZb4=",
+    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-nvidia-open-7.3.5-2-x86_64.pkg.tar.zst",
+    "userspaceDependency": "nvidia-utils",
+    "version": "7.3.5-2"
   },
   "linux-cachyos-eac-r8125": {
-    "hash": "sha256-cHM+98Mxve1k5z0aI5UKH9XprB0HEPOygAbjEM/5g0c=",
-    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-r8125-7.3.7-2-x86_64.pkg.tar.zst",
-    "version": "7.3.7-2"
+    "hash": "sha256-xv9Wz/upLkEM0z582uGmjgOka0BseJOgKPn67jAHFsU=",
+    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-r8125-7.3.5-2-x86_64.pkg.tar.zst",
+    "version": "7.3.5-2"
   },
   "linux-cachyos-eac-zfs": {
-    "hash": "sha256-jJ2KacgbCEPSoctvDe+pQzIy5opaB2EhKEjmHT9g3jk=",
-    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-zfs-7.3.7-2-x86_64.pkg.tar.zst",
-    "version": "7.3.7-2"
+    "hash": "sha256-9IORPOIKNIIF/UsL7W7CXee6nWMXkC7AgvDQGsMJK2w=",
+    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-zfs-7.3.5-2-x86_64.pkg.tar.zst",
+    "version": "7.3.5-2"
   },
   "systemd-boot-cachyos-signed": {
     "hash": "sha256-VVOov5qZydkkFEFOmRT7A1YIrr8AnDea8NNnJXqt/KY=",

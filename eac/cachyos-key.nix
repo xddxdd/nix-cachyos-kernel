@@ -1,8 +1,8 @@
 {
   stdenv,
   lib,
-  fetchurl,
   zstd,
+  src,
   ...
 }:
 let
@@ -11,9 +11,7 @@ in
 stdenv.mkDerivation {
   pname = "cachyos-eac-signing-key";
   version = versions.cachyos-eac-signing-key.version;
-  src = fetchurl {
-    inherit (versions.cachyos-eac-signing-key) url hash;
-  };
+  inherit src;
   sourceRoot = ".";
 
   nativeBuildInputs = [ zstd ];
@@ -22,6 +20,7 @@ stdenv.mkDerivation {
     runHook preInstall
 
     install -Dm644 usr/share/cachyos-eac/cachyos-eac-ca.der $out/cachyos-eac-ca.der
+    install -Dm644 usr/share/cachyos-eac/cachyos-eac-ca.crt $out/cachyos-eac-ca.crt
 
     runHook postInstall
   '';

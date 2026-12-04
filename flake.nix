@@ -41,9 +41,16 @@
             # Packages only contain linux-cachyos-* due to Flake schema requirements
             packages = lib.filterAttrs (_: lib.isDerivation) legacyPackages;
 
+            checks.eac = pkgs.callPackage ./eac/check.nix {
+              packages = legacyPackages;
+              open = self.nixosConfigurations.cachyos-eac.config;
+              legacy = self.nixosConfigurations.cachyos-eac-legacy.config;
+              amd = self.nixosConfigurations.cachyos-eac-amd.config;
+            };
+
             apps =
               let
-                mkApp = name: script: {
+                mkApp = name: script: extraInputs: {
                   type = "app";
                   program =
                     let
@@ -54,7 +61,8 @@
                           python
                           pkgs.git
                           pkgs.nix-prefetch-git
-                        ];
+                        ]
+                        ++ extraInputs;
                         text = ''
                           python3 ${script}
                         '';
@@ -64,8 +72,8 @@
                 };
               in
               {
-                update-cachyos = mkApp "update-cachyos" ./update.py;
-                update-cachyos-eac = mkApp "update-cachyos-eac" ./update-eac.py;
+                update-cachyos = mkApp "update-cachyos" ./update.py [ ];
+                update-cachyos-eac = mkApp "update-cachyos-eac" ./update-eac.py [ pkgs.zstd ];
               };
 
             # Allow build unfree modules such as nvidia_x11
@@ -81,6 +89,8 @@
           };
 
         flake = {
+          nixosModules.cachyos-eac = ./eac/module.nix;
+          nixosModules.epic-eac = ./eac/epic-eac.nix;
           overlay = self.overlays.pinned;
           overlays.default = final: prev: {
             cachyosKernels = import ./loadPackages.nix inputs prev;
@@ -176,19 +186,24 @@
                 inputs.nixpkgs.lib.nixosSystem {
                   system = "x86_64-linux";
                   modules = [
+                    self.nixosModules.cachyos-eac
                     (
                       { pkgs, config, ... }:
                       {
                         nixpkgs.overlays = [ self.overlays.pinned ];
-                        boot.kernelPackages = pkgs.cachyosKernels."${kernelPackageName}";
+                        boot.kernelPackages =
+                          lib.mkIf (!(lib.hasInfix "-eac" kernelPackageName))
+                            pkgs.cachyosKernels."${kernelPackageName}";
 
                         # NVIDIA test
                         hardware.graphics.enable = true;
                         services.xserver.enable = true;
                         services.xserver.videoDrivers = [ "nvidia" ];
                         services.xserver.desktopManager.xterm.enable = true;
-                        hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.latest;
-                        hardware.nvidia.open = true;
+                        hardware.nvidia.package = lib.mkIf (
+                          !(lib.hasInfix "-eac" kernelPackageName)
+                        ) config.boot.kernelPackages.nvidiaPackages.latest;
+                        hardware.nvidia.open = lib.mkDefault true;
 
                         # ZFS test
                         boot.supportedFilesystems.zfs = true;
@@ -211,6 +226,7 @@
                     (
                       { pkgs, lib, ... }:
                       lib.mkIf (lib.hasInfix "-eac" kernelPackageName) {
+                        cachyos-eac.enable = true;
                         environment.systemPackages = [ pkgs.mokutil ];
                         virtualisation.vmVariantWithBootLoader = {
                           virtualisation.efi = {
@@ -219,7 +235,6 @@
                             keepVariables = false;
                           };
                         };
-                        systemd.package = pkgs.cachyosKernels.systemd-with-signed-bootloader;
                       }
                     )
                   ];
@@ -233,6 +248,16 @@
               cachyos-bore = mkSystem "linuxPackages-cachyos-bore";
               cachyos-bore-lto = mkSystem "linuxPackages-cachyos-bore-lto";
               cachyos-eac = mkSystem "linuxPackages-cachyos-eac";
+              cachyos-eac-legacy = self.nixosConfigurations.cachyos-eac.extendModules {
+                modules = [ { hardware.nvidia.open = false; } ];
+              };
+              cachyos-eac-amd = self.nixosConfigurations.cachyos-eac.extendModules {
+                modules = [
+                  ({ lib, ... }: {
+                    services.xserver.videoDrivers = lib.mkForce [ "amdgpu" ];
+                  })
+                ];
+              };
             };
         };
       }

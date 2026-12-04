@@ -418,3 +418,143 @@ Additional arguments are passed through to `buildLinux` from nixpkgs. See [nixpk
   in helpers.kernelModuleLLVMOverride (pkgs.linuxKernel.packagesFor kernel);
 }
 ```
+
+## CachyOS EAC on NixOS (Experimental)
+
+This integration provides exact NVIDIA userspace matching for the official signed Open and 580xx kernel modules, a declarative NixOS module for the signed EAC boot chain, and an independent compatibility module for Epic's unmodified installer.
+
+The implementation builds on the original work by Lan Tian (xddxdd) and contributors, with additional integration and hardware testing by Nonetrix and Yuna404.
+
+### Setup
+
+Add the flake input and the two modules directly to the host's `modules` list
+in `flake.nix`. The example below follows the kernel flake's pinned nixpkgs; if
+your flake already defines `nixpkgs`, retain that input instead of replacing it.
+
+```nix
+{
+  inputs.cachyos.url = "github:xddxdd/nix-cachyos-kernel";
+  inputs.nixpkgs.follows = "cachyos/nixpkgs";
+
+  outputs = { nixpkgs, cachyos, ... }: {
+    nixosConfigurations.my-pc = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        ./configuration.nix
+        cachyos.nixosModules.cachyos-eac
+        cachyos.nixosModules.epic-eac
+        { nixpkgs.overlays = [ cachyos.overlays.pinned ]; }
+      ];
+    };
+  };
+}
+```
+
+In `configuration.nix`, enable the options:
+
+```nix
+cachyos-eac.enable = true;
+services.epic-eac.enable = true;
+```
+
+**AMD or Intel graphics:** keep your usual graphics settings. Do not select
+an NVIDIA driver.
+
+**NVIDIA Turing or newer (including RTX 50):** allow the unfree NVIDIA
+userspace in nixpkgs and add:
+
+```nix
+services.xserver.videoDrivers = [ "nvidia" ];
+hardware.nvidia.open = true;
+```
+
+**NVIDIA Maxwell, Pascal or Volta:** use the same NVIDIA configuration, but
+set `hardware.nvidia.open = false;` for the official `580xx` module. Leave
+`hardware.nvidia.package` unset in both cases so the module selects the
+matching userspace.
+
+The EAC package pins and NVIDIA userspace requirements are recorded in
+[`eac/version.json`](eac/version.json). The hardware-tested combination is
+`7.3.5-2-cachyos-eac` with NVIDIA Open `620.73.04`; the corresponding legacy
+userspace is `580.196.07`. The EAC updater checks that matching NVIDIA userspace
+is available before advancing the EAC pins. The proposed integration temporarily
+retains the tested kernel rather than pairing a newer signed module with an
+incompatible userspace. Never mix driver versions. Older GPUs, setups requiring
+both NVIDIA flavours, and arbitrary out-of-tree modules are not supported. The
+signed r8125 and ZFS modules use the existing NixOS options.
+
+#### Secure Boot and deployment
+
+Use x86_64 UEFI, Secure Boot, TPM 2.0 and IOMMU.
+Follow [CachyOS's Secure Boot guide for EAC](https://wiki.cachyos.org/configuration/easy_anti_cheat/#if-you-already-use-secure-boot)
+to add the official CachyOS CA to `db` without replacing your existing keys.
+The module does not enroll any keys. Keep BitLocker recovery keys or LUKS
+passphrases available before changing firmware trust. Do not re-sign the EAC
+kernel or bootloader, or generate a self-signed UKI for this configuration.
+
+A second bootloader is optional; the module neither requires Limine nor
+configures coexistence. If you already use Limine, GRUB or Lanzaboote, a
+**dedicated EFI system partition (ESP)** keeps their files separate. Native
+systemd-boot can replace the fallback loader on the ESP it manages.
+
+Use `nixos-rebuild build --flake .#my-pc` to check the configuration without
+installing it, replacing `my-pc` with your host name. On a dedicated EAC
+installation, use `nixos-rebuild boot` and reboot for a kernel or driver change.
+Native systemd-boot manages generations and lets you select an older one. Do
+not use a normal-kernel `switch` from the running EAC stack or the reverse.
+If you already have working EAC, follow the
+[reversible migration and hardware checklist](docs/eac-migration.md) instead of
+rebuilding against your current ESP.
+
+### Epic EAC service only
+
+If you already have an EAC boot setup, add just `cachyos.nixosModules.epic-eac`
+to `modules` in `flake.nix` and set `services.epic-eac.enable = true;` in your
+NixOS config. This module needs no overlay and does not select a kernel,
+NVIDIA driver or bootloader, or touch Secure Boot keys.
+
+On x86_64 NixOS with glibc and a writable `/usr`, the module sets up the FHS
+directories with systemd-tmpfiles, nix-ld for the unmodified Linux executables,
+and NixOS's standard polkit/pkexec integration. It adds no authorization rules.
+Rebuild, then use the official launcher to install EAC and approve its
+authorization prompt. A graphical session needs a polkit agent to show it.
+If nix-ld was just enabled, start a new login session before launching the game.
+Games that require the signed, measured Linux v2 boot chain still check that
+independently.
+
+Epic owns the binary, systemd units and installation state. The installed
+socket starts the service on demand; an inactive service outside a game is
+normal. Rebuilds do not overwrite or reinstall Epic's files, and disabling
+this option does not uninstall them. For `service installation failed with 4`,
+check the installer's `service.log`; after installation, use
+`systemctl status easyanticheat_eos.socket` and
+`journalctl -u easyanticheat_eos.service`.
+
+### Validation
+
+`nix flake check` built the AMD and both NVIDIA examples, verified the EFI
+signatures and compared installed NVIDIA modules byte for byte with the
+official archives. The Intel configuration was evaluated. An OVMF guest
+booted with both modules through signed systemd-boot, with Secure Boot and a
+virtual TPM, and loaded r8125 and ZFS under signature enforcement.
+
+**Hardware-tested (RTX 5080, 3 December 2026):** The original integration
+branch booted with Secure Boot enabled and NVIDIA Open `620.73.04`. Two
+candidate BootSpec entries and the initial native NixOS systemd-boot
+installation were tested. Fortnite worked on the native generation 179
+before and after a same-configuration `nixos-rebuild boot` and reboot.
+A subsequent rebuild with a benign configuration change created generation
+180, which booted with the expected configuration, kernel and NVIDIA driver;
+the official Epic socket was active without reinstalling EAC. Gameplay on
+generation 180 has not been separately confirmed in the reported test results.
+Limine was tested as an independent rescue entry before the native installation.
+
+These hardware tests used the original integration branch, before merging the
+newer upstream nixpkgs revision. The merged contribution passed `nix flake check`;
+its hardware validation remains separate. A fresh Epic installation, updates to
+a different kernel/driver pair, and automatic bootloader coexistence on a shared
+ESP remain untested. AMD and legacy NVIDIA were build-tested, not hardware-tested.
+
+The optional VM test checked socket activation and file preservation after
+NixOS reactivation and reboot, using a mock socket and service, not Epic software:
+`nix build --impure --no-link --expr '(import ./eac/test-epic-eac.nix) (toString ./.)'`.
