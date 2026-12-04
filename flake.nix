@@ -73,7 +73,10 @@
               in
               {
                 update-cachyos = mkApp "update-cachyos" ./update.py [ ];
-                update-cachyos-eac = mkApp "update-cachyos-eac" ./update-eac.py [ pkgs.zstd ];
+                update-cachyos-eac = mkApp "update-cachyos-eac" ./update-eac.py [
+                  pkgs.zstd
+                  pkgs.nix
+                ];
               };
 
             # Allow build unfree modules such as nvidia_x11
