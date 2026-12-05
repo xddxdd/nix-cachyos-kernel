@@ -1,68 +1,68 @@
 {
   "linux-cachyos": {
-    "commit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
-    "hash": "sha256-prCIL984HzWehXo8JrIZOTMgpmH/S33u9Z15LUciICE=",
-    "url": "https://github.com/CachyOS/zfs/archive/fb48c76e17d3e0092fbba430a9eec1960e1b9961.tar.gz",
-    "version": "2.4.4"
+    "commit": "ee9e4c47d2e1693b5c74ddceda8b528be3870b73",
+    "hash": "sha256-qVf9z5r4kv7KDazkq+h+nr0kqgTu15W7NGu5LGJBZ/U=",
+    "url": "https://github.com/CachyOS/zfs/archive/ee9e4c47d2e1693b5c74ddceda8b528be3870b73.tar.gz",
+    "version": "2.4.5"
   },
   "linux-cachyos-bmq": {
-    "commit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
-    "hash": "sha256-prCIL984HzWehXo8JrIZOTMgpmH/S33u9Z15LUciICE=",
-    "url": "https://github.com/CachyOS/zfs/archive/fb48c76e17d3e0092fbba430a9eec1960e1b9961.tar.gz",
-    "version": "2.4.4"
+    "commit": "ee9e4c47d2e1693b5c74ddceda8b528be3870b73",
+    "hash": "sha256-qVf9z5r4kv7KDazkq+h+nr0kqgTu15W7NGu5LGJBZ/U=",
+    "url": "https://github.com/CachyOS/zfs/archive/ee9e4c47d2e1693b5c74ddceda8b528be3870b73.tar.gz",
+    "version": "2.4.5"
   },
   "linux-cachyos-bore": {
-    "commit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
-    "hash": "sha256-prCIL984HzWehXo8JrIZOTMgpmH/S33u9Z15LUciICE=",
-    "url": "https://github.com/CachyOS/zfs/archive/fb48c76e17d3e0092fbba430a9eec1960e1b9961.tar.gz",
-    "version": "2.4.4"
+    "commit": "ee9e4c47d2e1693b5c74ddceda8b528be3870b73",
+    "hash": "sha256-qVf9z5r4kv7KDazkq+h+nr0kqgTu15W7NGu5LGJBZ/U=",
+    "url": "https://github.com/CachyOS/zfs/archive/ee9e4c47d2e1693b5c74ddceda8b528be3870b73.tar.gz",
+    "version": "2.4.5"
   },
   "linux-cachyos-deckify": {
-    "commit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
-    "hash": "sha256-prCIL984HzWehXo8JrIZOTMgpmH/S33u9Z15LUciICE=",
-    "url": "https://github.com/CachyOS/zfs/archive/fb48c76e17d3e0092fbba430a9eec1960e1b9961.tar.gz",
-    "version": "2.4.4"
+    "commit": "ee9e4c47d2e1693b5c74ddceda8b528be3870b73",
+    "hash": "sha256-qVf9z5r4kv7KDazkq+h+nr0kqgTu15W7NGu5LGJBZ/U=",
+    "url": "https://github.com/CachyOS/zfs/archive/ee9e4c47d2e1693b5c74ddceda8b528be3870b73.tar.gz",
+    "version": "2.4.5"
   },
   "linux-cachyos-eac": {
-    "commit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
-    "hash": "sha256-prCIL984HzWehXo8JrIZOTMgpmH/S33u9Z15LUciICE=",
-    "url": "https://github.com/CachyOS/zfs/archive/fb48c76e17d3e0092fbba430a9eec1960e1b9961.tar.gz",
-    "version": "2.4.4"
+    "commit": "ee9e4c47d2e1693b5c74ddceda8b528be3870b73",
+    "hash": "sha256-qVf9z5r4kv7KDazkq+h+nr0kqgTu15W7NGu5LGJBZ/U=",
+    "url": "https://github.com/CachyOS/zfs/archive/ee9e4c47d2e1693b5c74ddceda8b528be3870b73.tar.gz",
+    "version": "2.4.5"
   },
   "linux-cachyos-eevdf": {
-    "commit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
-    "hash": "sha256-prCIL984HzWehXo8JrIZOTMgpmH/S33u9Z15LUciICE=",
-    "url": "https://github.com/CachyOS/zfs/archive/fb48c76e17d3e0092fbba430a9eec1960e1b9961.tar.gz",
-    "version": "2.4.4"
+    "commit": "ee9e4c47d2e1693b5c74ddceda8b528be3870b73",
+    "hash": "sha256-qVf9z5r4kv7KDazkq+h+nr0kqgTu15W7NGu5LGJBZ/U=",
+    "url": "https://github.com/CachyOS/zfs/archive/ee9e4c47d2e1693b5c74ddceda8b528be3870b73.tar.gz",
+    "version": "2.4.5"
   },
   "linux-cachyos-hardened": {
-    "commit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
-    "hash": "sha256-prCIL984HzWehXo8JrIZOTMgpmH/S33u9Z15LUciICE=",
-    "url": "https://github.com/CachyOS/zfs/archive/fb48c76e17d3e0092fbba430a9eec1960e1b9961.tar.gz",
-    "version": "2.4.4"
+    "commit": "ee9e4c47d2e1693b5c74ddceda8b528be3870b73",
+    "hash": "sha256-qVf9z5r4kv7KDazkq+h+nr0kqgTu15W7NGu5LGJBZ/U=",
+    "url": "https://github.com/CachyOS/zfs/archive/ee9e4c47d2e1693b5c74ddceda8b528be3870b73.tar.gz",
+    "version": "2.4.5"
   },
   "linux-cachyos-lts": {
-    "commit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
-    "hash": "sha256-prCIL984HzWehXo8JrIZOTMgpmH/S33u9Z15LUciICE=",
-    "url": "https://github.com/CachyOS/zfs/archive/fb48c76e17d3e0092fbba430a9eec1960e1b9961.tar.gz",
-    "version": "2.4.4"
+    "commit": "ee9e4c47d2e1693b5c74ddceda8b528be3870b73",
+    "hash": "sha256-qVf9z5r4kv7KDazkq+h+nr0kqgTu15W7NGu5LGJBZ/U=",
+    "url": "https://github.com/CachyOS/zfs/archive/ee9e4c47d2e1693b5c74ddceda8b528be3870b73.tar.gz",
+    "version": "2.4.5"
   },
   "linux-cachyos-rc": {
-    "commit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
-    "hash": "sha256-prCIL984HzWehXo8JrIZOTMgpmH/S33u9Z15LUciICE=",
-    "url": "https://github.com/CachyOS/zfs/archive/fb48c76e17d3e0092fbba430a9eec1960e1b9961.tar.gz",
-    "version": "2.4.4"
+    "commit": "ee9e4c47d2e1693b5c74ddceda8b528be3870b73",
+    "hash": "sha256-qVf9z5r4kv7KDazkq+h+nr0kqgTu15W7NGu5LGJBZ/U=",
+    "url": "https://github.com/CachyOS/zfs/archive/ee9e4c47d2e1693b5c74ddceda8b528be3870b73.tar.gz",
+    "version": "2.4.5"
   },
   "linux-cachyos-rt-bore": {
-    "commit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
-    "hash": "sha256-prCIL984HzWehXo8JrIZOTMgpmH/S33u9Z15LUciICE=",
-    "url": "https://github.com/CachyOS/zfs/archive/fb48c76e17d3e0092fbba430a9eec1960e1b9961.tar.gz",
-    "version": "2.4.4"
+    "commit": "ee9e4c47d2e1693b5c74ddceda8b528be3870b73",
+    "hash": "sha256-qVf9z5r4kv7KDazkq+h+nr0kqgTu15W7NGu5LGJBZ/U=",
+    "url": "https://github.com/CachyOS/zfs/archive/ee9e4c47d2e1693b5c74ddceda8b528be3870b73.tar.gz",
+    "version": "2.4.5"
   },
   "linux-cachyos-server": {
-    "commit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
-    "hash": "sha256-prCIL984HzWehXo8JrIZOTMgpmH/S33u9Z15LUciICE=",
-    "url": "https://github.com/CachyOS/zfs/archive/fb48c76e17d3e0092fbba430a9eec1960e1b9961.tar.gz",
-    "version": "2.4.4"
+    "commit": "ee9e4c47d2e1693b5c74ddceda8b528be3870b73",
+    "hash": "sha256-qVf9z5r4kv7KDazkq+h+nr0kqgTu15W7NGu5LGJBZ/U=",
+    "url": "https://github.com/CachyOS/zfs/archive/ee9e4c47d2e1693b5c74ddceda8b528be3870b73.tar.gz",
+    "version": "2.4.5"
   }
 }
