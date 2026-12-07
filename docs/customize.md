@@ -35,7 +35,8 @@ The following arguments can be passed to `mkCachyKernel`:
 - **`performanceGovernor`**: Enable performance governor. Default: `false`.
 - **`tickrate`**: Tick rate. Options: `"full"` (default), `"periodic"`, `"idle"`, or `null` to disable.
 - **`preemptType`**: Preemption type. Options: `"full"` (default), `"lazy"`, `"voluntary"`, `"none"`, or `null` to disable.
-- **`ccHarder`**: Enable harder compiler optimizations. Default: `true`.
+- **`ccHarder`**: Enable harder compiler optimizations. Default: `true`, except in these scenarios:
+  - When using GCC (`lto = "none"`) with pahole older than 1.33, GCC -O3 makes pahole drop kfuncs from BTF and can break BPF and sched_ext ([#122](https://github.com/xddxdd/nix-cachyos-kernel/issues/122)).
 - **`bbr3`**: Enable BBR3 TCP congestion control. Default: `false`.
 - **`hugepage`**: Huge page settings. Options: `"always"` (default), `"madvise"`, or `null` to disable.
 

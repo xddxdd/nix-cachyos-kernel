@@ -36,7 +36,11 @@ lib.makeOverridable (
     performanceGovernor ? false,
     tickrate ? "full",
     preemptType ? "full",
-    ccHarder ? true,
+    # GCC -O3 makes pahole < 1.33 reject kfuncs whose DWARF parameter
+    # locations span callee-saved registers, dropping them from BTF and
+    # breaking sched_ext. Fixed in dwarves 96614c6, released in 1.33.
+    # https://github.com/xddxdd/nix-cachyos-kernel/issues/122
+    ccHarder ? !(lto == "none" && lib.versionOlder pahole.version "1.33"),
     bbr3 ? false,
     hugepage ? "always",
     processorOpt ? "x86_64-v1",
