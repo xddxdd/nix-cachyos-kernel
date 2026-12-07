@@ -56,6 +56,24 @@ Then enable both modules in `configuration.nix`:
 }
 ```
 
+### EAC as Separate Specialisation
+
+To use a separate specialisation for EAC gaming, you can enable signed systemd-boot and signed kernel separately:
+
+```nix
+{ ... }:
+{
+  # Main configuration
+  cachyos-eac.enableBootloader = true;
+
+  # Specialisation
+  specialisation.eac-gaming.configuration = {
+    cachyos-eac.enable = true;
+    services.epic-eac.enable = true;
+  };
+}
+```
+
 ### Graphics
 
 **AMD or Intel:** keep your usual graphics settings and do not select an NVIDIA driver.
