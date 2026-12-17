@@ -4,7 +4,7 @@
     "configUrl": "https://raw.githubusercontent.com/CachyOS/linux-cachyos/876d316c708182d17e3264658df21aab3ff2d911/linux-cachyos/config",
     "hash": "sha256-81QtZ2kfCnE6tnetr67DOY3q/NLQ1sbF3lpYfhsKxMg=",
     "patchHash": "sha256-mXQx4EpAUy77ExyxsyGWUCiKx2Mzt2pe8TS9s3lcgzw=",
-    "patchRev": "8f8ba9553e088de0aafcaedc973f8921eda86cdb",
+    "patchRev": "fcb48826ced6344915f3445013be05ba21f72aa8",
     "patchVersion": "7.3",
     "url": "https://github.com/CachyOS/linux/releases/download/cachyos-7.3.9-1/cachyos-7.3.9-1.tar.gz",
     "version": "7.3.9"
@@ -14,7 +14,7 @@
     "configUrl": "https://raw.githubusercontent.com/CachyOS/linux-cachyos/876d316c708182d17e3264658df21aab3ff2d911/linux-cachyos-bmq/config",
     "hash": "sha256-81QtZ2kfCnE6tnetr67DOY3q/NLQ1sbF3lpYfhsKxMg=",
     "patchHash": "sha256-mXQx4EpAUy77ExyxsyGWUCiKx2Mzt2pe8TS9s3lcgzw=",
-    "patchRev": "8f8ba9553e088de0aafcaedc973f8921eda86cdb",
+    "patchRev": "fcb48826ced6344915f3445013be05ba21f72aa8",
     "patchVersion": "7.3",
     "url": "https://github.com/CachyOS/linux/releases/download/cachyos-7.3.9-1/cachyos-7.3.9-1.tar.gz",
     "version": "7.3.9"
@@ -24,7 +24,7 @@
     "configUrl": "https://raw.githubusercontent.com/CachyOS/linux-cachyos/876d316c708182d17e3264658df21aab3ff2d911/linux-cachyos-bore/config",
     "hash": "sha256-81QtZ2kfCnE6tnetr67DOY3q/NLQ1sbF3lpYfhsKxMg=",
     "patchHash": "sha256-mXQx4EpAUy77ExyxsyGWUCiKx2Mzt2pe8TS9s3lcgzw=",
-    "patchRev": "8f8ba9553e088de0aafcaedc973f8921eda86cdb",
+    "patchRev": "fcb48826ced6344915f3445013be05ba21f72aa8",
     "patchVersion": "7.3",
     "url": "https://github.com/CachyOS/linux/releases/download/cachyos-7.3.9-1/cachyos-7.3.9-1.tar.gz",
     "version": "7.3.9"
@@ -34,7 +34,7 @@
     "configUrl": "https://raw.githubusercontent.com/CachyOS/linux-cachyos/876d316c708182d17e3264658df21aab3ff2d911/linux-cachyos-deckify/config",
     "hash": "sha256-81QtZ2kfCnE6tnetr67DOY3q/NLQ1sbF3lpYfhsKxMg=",
     "patchHash": "sha256-mXQx4EpAUy77ExyxsyGWUCiKx2Mzt2pe8TS9s3lcgzw=",
-    "patchRev": "8f8ba9553e088de0aafcaedc973f8921eda86cdb",
+    "patchRev": "fcb48826ced6344915f3445013be05ba21f72aa8",
     "patchVersion": "7.3",
     "url": "https://github.com/CachyOS/linux/releases/download/cachyos-7.3.9-1/cachyos-7.3.9-1.tar.gz",
     "version": "7.3.9"
@@ -44,7 +44,7 @@
     "configUrl": "https://raw.githubusercontent.com/CachyOS/linux-cachyos/876d316c708182d17e3264658df21aab3ff2d911/linux-cachyos-eac/config",
     "hash": "sha256-81QtZ2kfCnE6tnetr67DOY3q/NLQ1sbF3lpYfhsKxMg=",
     "patchHash": "sha256-mXQx4EpAUy77ExyxsyGWUCiKx2Mzt2pe8TS9s3lcgzw=",
-    "patchRev": "8f8ba9553e088de0aafcaedc973f8921eda86cdb",
+    "patchRev": "fcb48826ced6344915f3445013be05ba21f72aa8",
     "patchVersion": "7.3",
     "url": "https://github.com/CachyOS/linux/releases/download/cachyos-7.3.9-1/cachyos-7.3.9-1.tar.gz",
     "version": "7.3.9"
@@ -54,7 +54,7 @@
     "configUrl": "https://raw.githubusercontent.com/CachyOS/linux-cachyos/876d316c708182d17e3264658df21aab3ff2d911/linux-cachyos-eevdf/config",
     "hash": "sha256-81QtZ2kfCnE6tnetr67DOY3q/NLQ1sbF3lpYfhsKxMg=",
     "patchHash": "sha256-mXQx4EpAUy77ExyxsyGWUCiKx2Mzt2pe8TS9s3lcgzw=",
-    "patchRev": "8f8ba9553e088de0aafcaedc973f8921eda86cdb",
+    "patchRev": "fcb48826ced6344915f3445013be05ba21f72aa8",
     "patchVersion": "7.3",
     "url": "https://github.com/CachyOS/linux/releases/download/cachyos-7.3.9-1/cachyos-7.3.9-1.tar.gz",
     "version": "7.3.9"
@@ -64,7 +64,7 @@
     "configUrl": "https://raw.githubusercontent.com/CachyOS/linux-cachyos/876d316c708182d17e3264658df21aab3ff2d911/linux-cachyos-hardened/config",
     "hash": "sha256-81QtZ2kfCnE6tnetr67DOY3q/NLQ1sbF3lpYfhsKxMg=",
     "patchHash": "sha256-mXQx4EpAUy77ExyxsyGWUCiKx2Mzt2pe8TS9s3lcgzw=",
-    "patchRev": "8f8ba9553e088de0aafcaedc973f8921eda86cdb",
+    "patchRev": "fcb48826ced6344915f3445013be05ba21f72aa8",
     "patchVersion": "7.3",
     "url": "https://github.com/CachyOS/linux/releases/download/cachyos-7.3.9-1/cachyos-7.3.9-1.tar.gz",
     "version": "7.3.9"
@@ -73,8 +73,8 @@
     "configHash": "sha256-r/d534BmB5Q73vEw3MYYC80LEDIHT7033UQySnUZWso=",
     "configUrl": "https://raw.githubusercontent.com/CachyOS/linux-cachyos/876d316c708182d17e3264658df21aab3ff2d911/linux-cachyos-lts/config",
     "hash": "sha256-/G2MZlh7IB8CsZpK8XYGvlXo5GMkhDDOrEHqxAI3JOo=",
-    "patchHash": "sha256-rgOgD6i2Q77nkthW2V4zBn2pydoaHFSSesyD9D0RXKU=",
-    "patchRev": "8f8ba9553e088de0aafcaedc973f8921eda86cdb",
+    "patchHash": "sha256-eNvKnlZTQqkcK3bhJ4fymlAHeEWgqdkQmZdIwZ6x1Yg=",
+    "patchRev": "fcb48826ced6344915f3445013be05ba21f72aa8",
     "patchVersion": "6.18",
     "url": "https://github.com/CachyOS/linux/releases/download/cachyos-6.18.68-1/cachyos-6.18.68-1.tar.gz",
     "version": "6.18.68"
@@ -84,7 +84,7 @@
     "configUrl": "https://raw.githubusercontent.com/CachyOS/linux-cachyos/876d316c708182d17e3264658df21aab3ff2d911/linux-cachyos-rc/config",
     "hash": "sha256-n/IUUfjc1rSS4NJq79mpoj8sygz6qtpVTRj+1uy67gg=",
     "patchHash": "sha256-RSpspPusOZFUiQV7oOiYEYRy3vV4G5Dv02fmBgovBhA=",
-    "patchRev": "8f8ba9553e088de0aafcaedc973f8921eda86cdb",
+    "patchRev": "fcb48826ced6344915f3445013be05ba21f72aa8",
     "patchVersion": "7.4",
     "url": "https://github.com/CachyOS/linux/releases/download/cachyos-7.4-rc7-1/cachyos-7.4-rc7-1.tar.gz",
     "version": "7.4-rc7"
@@ -94,7 +94,7 @@
     "configUrl": "https://raw.githubusercontent.com/CachyOS/linux-cachyos/876d316c708182d17e3264658df21aab3ff2d911/linux-cachyos-rt-bore/config",
     "hash": "sha256-81QtZ2kfCnE6tnetr67DOY3q/NLQ1sbF3lpYfhsKxMg=",
     "patchHash": "sha256-mXQx4EpAUy77ExyxsyGWUCiKx2Mzt2pe8TS9s3lcgzw=",
-    "patchRev": "8f8ba9553e088de0aafcaedc973f8921eda86cdb",
+    "patchRev": "fcb48826ced6344915f3445013be05ba21f72aa8",
     "patchVersion": "7.3",
     "url": "https://github.com/CachyOS/linux/releases/download/cachyos-7.3.9-1/cachyos-7.3.9-1.tar.gz",
     "version": "7.3.9"
@@ -104,7 +104,7 @@
     "configUrl": "https://raw.githubusercontent.com/CachyOS/linux-cachyos/876d316c708182d17e3264658df21aab3ff2d911/linux-cachyos-server/config",
     "hash": "sha256-81QtZ2kfCnE6tnetr67DOY3q/NLQ1sbF3lpYfhsKxMg=",
     "patchHash": "sha256-mXQx4EpAUy77ExyxsyGWUCiKx2Mzt2pe8TS9s3lcgzw=",
-    "patchRev": "8f8ba9553e088de0aafcaedc973f8921eda86cdb",
+    "patchRev": "fcb48826ced6344915f3445013be05ba21f72aa8",
     "patchVersion": "7.3",
     "url": "https://github.com/CachyOS/linux/releases/download/cachyos-7.3.9-1/cachyos-7.3.9-1.tar.gz",
     "version": "7.3.9"
