@@ -39,8 +39,8 @@
     "version": "7.3.7-3"
   },
   "systemd-boot-cachyos-signed": {
-    "hash": "sha256-wGxqrph0uej9h2hjPMWVxVhuuk4eyBoIhDkYUqgc6qQ=",
-    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/systemd-boot-cachyos-signed-262.3_1-1-x86_64.pkg.tar.zst",
-    "version": "262.3_1-1"
+    "hash": "sha256-KBh93vyXQdOQ/HLkceLXDz0mv6l9pv5kT6Kzr1iNZLE=",
+    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/systemd-boot-cachyos-signed-263_1-1-x86_64.pkg.tar.zst",
+    "version": "263_1-1"
   }
 }
